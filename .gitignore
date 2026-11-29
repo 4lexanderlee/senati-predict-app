@@ -1,0 +1,31 @@
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Artefactos pesados o datos crudos / intermedios
+data/raw/*.csv
+data/raw/*.xlsx
+data/processed/*.csv
+data/processed/*.parquet
+models/*.joblib
+models/*.pkl
+models/*.h5
+
+# Variables de entorno y archivos locales de editor
+.env
+.env.*
+!.env.example
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+
+# Node / Frontend (si usas Vite/React/Tailwind)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log

@@ -1,0 +1,371 @@
+{
+  "project": "senati-predict-app",
+  "methodology": "CRISP-DM",
+  "default_model": "xgboost",
+  "labels_order": [
+    "Bajo",
+    "Medio",
+    "Alto"
+  ],
+  "dataset_info": {
+    "total_merged_records": 49358,
+    "train_records": 39486,
+    "test_records": 9872,
+    "num_features": 30,
+    "num_numeric_features": 18,
+    "num_categorical_features": 12,
+    "raw_records_total_across_4_tables": 136540,
+    "duplicates_removed_total": 1540,
+    "null_values_imputed_total": 17001,
+    "outliers_corrected_total": 1426,
+    "tables_breakdown": {
+      "estudiantes_condicion": {
+        "raw_rows": 5120,
+        "clean_rows": 5000,
+        "duplicates_removed": 120,
+        "raw_nulls": 582,
+        "outliers_edad_corrected": 46
+      },
+      "pagos_situacion_financiera": {
+        "raw_rows": 30350,
+        "clean_rows_before_agg": 30000,
+        "aggregated_rows": 5000,
+        "duplicates_removed": 350,
+        "raw_nulls": 3883,
+        "outliers_pagos_corrected": 275
+      },
+      "evaluaciones_entregables": {
+        "raw_rows": 50550,
+        "clean_rows": 50000,
+        "duplicates_removed": 550,
+        "raw_nulls": 7429,
+        "outliers_grades_corrected": 619
+      },
+      "asistencia_seguimiento": {
+        "raw_rows": 50520,
+        "clean_rows": 50000,
+        "duplicates_removed": 520,
+        "raw_nulls": 5107,
+        "outliers_asistencia_corrected": 486
+      }
+    },
+    "class_distribution": {
+      "Bajo": {
+        "count": 21230,
+        "percentage": 43.01
+      },
+      "Medio": {
+        "count": 16659,
+        "percentage": 33.75
+      },
+      "Alto": {
+        "count": 11469,
+        "percentage": 23.24
+      }
+    },
+    "senati_attendance_rule": {
+      "threshold_percent": 80.0,
+      "rule_description": "Solo porcentaje_asistencia > 80.0% habilita examen_final_efectivo = nota_examen_final; si <= 80.0%, examen_final_efectivo = 0.0.",
+      "habilitados_count": 32698,
+      "inhabilitados_count": 16660,
+      "inhabilitados_percentage": 33.75
+    },
+    "anti_leakage_verification": {
+      "excluded_columns": [
+        "promedio_ponderado_final",
+        "nota_examen_final (reemplazada por examen_final_efectivo según regla >80%)",
+        "alerta_tutoria",
+        "nivel_rendimiento"
+      ],
+      "verified_zero_leakage": true
+    },
+    "academic_disclaimer": "Datos académicos, de asistencia y financieros 100% simulados con fines de investigación aplicando la metodología CRISP-DM en el contexto institucional de SENATI (escala vigesimal 0-20)."
+  },
+  "models": {
+    "xgboost": {
+      "model_key": "xgboost",
+      "model_name": "XGBoost",
+      "filename": "modelo_xgboost.joblib",
+      "accuracy": 0.7824,
+      "precision_macro": 0.7749,
+      "recall_macro": 0.7634,
+      "recall_bajo": 0.8493,
+      "f1_macro": 0.7655,
+      "f1_bajo": 0.9052,
+      "confusion_matrix": [
+        [
+          3606,
+          620,
+          20
+        ],
+        [
+          112,
+          2609,
+          611
+        ],
+        [
+          3,
+          782,
+          1509
+        ]
+      ],
+      "labels_order": [
+        "Bajo",
+        "Medio",
+        "Alto"
+      ],
+      "class_metrics": {
+        "Bajo": {
+          "precision": 0.9691,
+          "recall": 0.8493,
+          "f1": 0.9052,
+          "support": 4246
+        },
+        "Medio": {
+          "precision": 0.6505,
+          "recall": 0.783,
+          "f1": 0.7106,
+          "support": 3332
+        },
+        "Alto": {
+          "precision": 0.7051,
+          "recall": 0.6578,
+          "f1": 0.6806,
+          "support": 2294
+        }
+      },
+      "feature_importances": [
+        {
+          "feature": "examen_final_efectivo",
+          "importance": 0.1933
+        },
+        {
+          "feature": "condicion_alumno",
+          "importance": 0.1521
+        },
+        {
+          "feature": "presion_financiera_cuota",
+          "importance": 0.1258
+        },
+        {
+          "feature": "porcentaje_asistencia",
+          "importance": 0.1009
+        },
+        {
+          "feature": "antecedentes_academicos",
+          "importance": 0.0506
+        },
+        {
+          "feature": "medio_pago",
+          "importance": 0.0453
+        },
+        {
+          "feature": "estado_pago",
+          "importance": 0.0425
+        },
+        {
+          "feature": "tipo_jornada_laboral",
+          "importance": 0.0328
+        },
+        {
+          "feature": "inasistencias_injustificadas",
+          "importance": 0.0324
+        },
+        {
+          "feature": "cambio_turno_o_grupo",
+          "importance": 0.0235
+        }
+      ]
+    },
+    "decision_tree": {
+      "model_key": "decision_tree",
+      "model_name": "Árbol de Decisión",
+      "filename": "modelo_arbol_decision.joblib",
+      "accuracy": 0.7425,
+      "precision_macro": 0.7309,
+      "recall_macro": 0.7315,
+      "recall_bajo": 0.8198,
+      "f1_macro": 0.7273,
+      "f1_bajo": 0.8898,
+      "confusion_matrix": [
+        [
+          3481,
+          689,
+          76
+        ],
+        [
+          90,
+          2233,
+          1009
+        ],
+        [
+          7,
+          671,
+          1616
+        ]
+      ],
+      "labels_order": [
+        "Bajo",
+        "Medio",
+        "Alto"
+      ],
+      "class_metrics": {
+        "Bajo": {
+          "precision": 0.9729,
+          "recall": 0.8198,
+          "f1": 0.8898,
+          "support": 4246
+        },
+        "Medio": {
+          "precision": 0.6215,
+          "recall": 0.6702,
+          "f1": 0.6449,
+          "support": 3332
+        },
+        "Alto": {
+          "precision": 0.5983,
+          "recall": 0.7044,
+          "f1": 0.647,
+          "support": 2294
+        }
+      },
+      "feature_importances": [
+        {
+          "feature": "examen_final_efectivo",
+          "importance": 0.6787
+        },
+        {
+          "feature": "porcentaje_asistencia",
+          "importance": 0.1648
+        },
+        {
+          "feature": "condicion_alumno",
+          "importance": 0.0364
+        },
+        {
+          "feature": "monto_cuota_programada",
+          "importance": 0.0357
+        },
+        {
+          "feature": "presion_financiera_cuota",
+          "importance": 0.0141
+        },
+        {
+          "feature": "dias_retraso",
+          "importance": 0.0106
+        },
+        {
+          "feature": "monto_pagado",
+          "importance": 0.0069
+        },
+        {
+          "feature": "monto_total_ciclo",
+          "importance": 0.0058
+        },
+        {
+          "feature": "prom_evaluaciones",
+          "importance": 0.0054
+        },
+        {
+          "feature": "antecedentes_academicos",
+          "importance": 0.0052
+        }
+      ]
+    },
+    "random_forest": {
+      "model_key": "random_forest",
+      "model_name": "Random Forest",
+      "filename": "modelo_random_forest.joblib",
+      "accuracy": 0.759,
+      "precision_macro": 0.7504,
+      "recall_macro": 0.7484,
+      "recall_bajo": 0.8205,
+      "f1_macro": 0.7455,
+      "f1_bajo": 0.8938,
+      "confusion_matrix": [
+        [
+          3484,
+          728,
+          34
+        ],
+        [
+          66,
+          2378,
+          888
+        ],
+        [
+          0,
+          663,
+          1631
+        ]
+      ],
+      "labels_order": [
+        "Bajo",
+        "Medio",
+        "Alto"
+      ],
+      "class_metrics": {
+        "Bajo": {
+          "precision": 0.9814,
+          "recall": 0.8205,
+          "f1": 0.8938,
+          "support": 4246
+        },
+        "Medio": {
+          "precision": 0.6309,
+          "recall": 0.7137,
+          "f1": 0.6698,
+          "support": 3332
+        },
+        "Alto": {
+          "precision": 0.6389,
+          "recall": 0.711,
+          "f1": 0.673,
+          "support": 2294
+        }
+      },
+      "feature_importances": [
+        {
+          "feature": "examen_final_efectivo",
+          "importance": 0.2089
+        },
+        {
+          "feature": "porcentaje_asistencia",
+          "importance": 0.1965
+        },
+        {
+          "feature": "presion_financiera_cuota",
+          "importance": 0.0915
+        },
+        {
+          "feature": "inasistencias_injustificadas",
+          "importance": 0.09
+        },
+        {
+          "feature": "monto_cuota_programada",
+          "importance": 0.045
+        },
+        {
+          "feature": "dias_retraso",
+          "importance": 0.0424
+        },
+        {
+          "feature": "condicion_alumno",
+          "importance": 0.034
+        },
+        {
+          "feature": "nota_entregables",
+          "importance": 0.0279
+        },
+        {
+          "feature": "porcentaje_descuento",
+          "importance": 0.0275
+        },
+        {
+          "feature": "monto_pagado",
+          "importance": 0.0275
+        }
+      ]
+    }
+  }
+}
