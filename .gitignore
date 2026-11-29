@@ -11,10 +11,13 @@ __pycache__/
 data/raw/*.csv
 data/raw/*.xlsx
 data/processed/*.csv
+!data/processed/muestra_lote_senati.csv
 data/processed/*.parquet
-models/*.joblib
 models/*.pkl
 models/*.h5
+
+# Vercel
+.vercel/
 
 # Variables de entorno y archivos locales de editor
 .env

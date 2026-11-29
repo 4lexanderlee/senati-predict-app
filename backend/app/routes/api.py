@@ -41,8 +41,15 @@ async def get_models() -> Dict[str, Any]:
     response_model=SinglePredictionResponse,
     summary="Inferencia individual de estudiante/curso aplicando regla habilitante SENATI (> 80%)",
 )
-async def predict_single(payload: SinglePredictionRequest) -> SinglePredictionResponse:
+async def predict_single(
+    payload: SinglePredictionRequest,
+    model: Optional[str] = Query(default=None),
+    model_name: Optional[str] = Query(default=None),
+) -> SinglePredictionResponse:
     """Predice el rendimiento académico de un estudiante en un curso sin reentrenar."""
+    chosen = model or model_name
+    if chosen in ("xgboost", "decision_tree", "random_forest"):
+        payload.model_key = chosen  # type: ignore[assignment]
     return model_service.predict_single(payload)
 
 
@@ -54,10 +61,22 @@ async def predict_single(payload: SinglePredictionRequest) -> SinglePredictionRe
 async def predict_batch(
     file: UploadFile = File(..., description="Archivo CSV con registros de estudiantes/cursos"),
     model_key_form: Optional[str] = Form(default=None, alias="model_key"),
+    model_form: Optional[str] = Form(default=None, alias="model"),
+    model_name_form: Optional[str] = Form(default=None, alias="model_name"),
     model_key_query: Optional[str] = Query(default=None, alias="model_key"),
+    model_query: Optional[str] = Query(default=None, alias="model"),
+    model_name_query: Optional[str] = Query(default=None, alias="model_name"),
 ) -> BatchPredictionResponse:
     """Procesa un archivo CSV completo en bloque vectorizado aplicando limpieza ligera y regla > 80%."""
-    selected_model = model_key_form or model_key_query or "xgboost"
+    selected_model = (
+        model_key_form
+        or model_form
+        or model_name_form
+        or model_key_query
+        or model_query
+        or model_name_query
+        or "xgboost"
+    )
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="El archivo CSV subido está vacío.")
@@ -113,10 +132,18 @@ async def get_sample_csv(
 )
 async def predict_batch_sample(
     model_key: Optional[str] = Query(default=None, description="Modelo a utilizar"),
+    model: Optional[str] = Query(default=None),
+    model_name: Optional[str] = Query(default=None),
     payload: Optional[BatchSampleRequest] = Body(default=None),
 ) -> BatchPredictionResponse:
     """Evalúa directamente el lote de muestra oficial sin requerir subida manual de archivo."""
-    selected_model = model_key or (payload.model_key if payload else None) or "xgboost"
+    selected_model = (
+        model_key
+        or model
+        or model_name
+        or (payload.model_key if payload else None)
+        or "xgboost"
+    )
     df_sample, _ = model_service.get_sample_dataframe(n_rows=50)
     return model_service.predict_batch_dataframe(
         df_raw=df_sample,

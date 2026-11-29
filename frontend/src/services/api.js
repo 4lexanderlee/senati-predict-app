@@ -274,15 +274,43 @@ export function normalizeSinglePredictionResponse(data, payload, modelKey) {
         ? Boolean(data.habilitado_examen_final)
         : attendanceRule.habilitado_examen_final !== undefined
           ? Boolean(attendanceRule.habilitado_examen_final)
-          : habilitado;
+          : attendanceRule.enabled_for_final_exam !== undefined
+            ? Boolean(attendanceRule.enabled_for_final_exam)
+            : habilitado;
 
-    const rawPlan = data.pedagogical_plan || data.plan_accion || data.recommendation_plan || {};
+    const rawPlan =
+      data.pedagogical_plan ||
+      data.pedagogical_recommendation ||
+      data.plan_accion ||
+      data.recommendation_plan ||
+      {};
     const rawFactors = data.factors || data.factores || data.risk_factors || null;
 
     const localDiag = buildLocalDiagnostic(payload, modelKey, predictedClass);
 
+    const normalizedFactors =
+      Array.isArray(rawFactors) && rawFactors.length > 0
+        ? rawFactors.map((f) => {
+            if (typeof f === 'string') {
+              const lower = f.toLowerCase();
+              const isPos = lower.includes('saludable') || lower.includes('sin factores');
+              const isCrit = lower.includes('inhabilit') || lower.includes('crític') || lower.includes('bajo');
+              return {
+                type: isPos ? 'positive' : isCrit ? 'critical' : 'warning',
+                title: isPos
+                  ? 'Indicadores Saludables'
+                  : isCrit
+                    ? 'Factor Crítico Detectado'
+                    : 'Observación de Seguimiento',
+                detail: f,
+              };
+            }
+            return f;
+          })
+        : localDiag.factors;
+
     return {
-      model_used: data.model_used || data.model_name || data.model || modelKey,
+      model_used: data.model_used || data.model_key || data.model_name || data.model || modelKey,
       predicted_class: predictedClass,
       confidence,
       probabilities: (probabilities.Bajo + probabilities.Medio + probabilities.Alto) > 0
@@ -292,9 +320,11 @@ export function normalizeSinglePredictionResponse(data, payload, modelKey) {
       porcentaje_asistencia: asistencia,
       nota_examen_final_original: Number(origExam),
       examen_final_efectivo: Number(effExam),
-      factors: Array.isArray(rawFactors) && rawFactors.length > 0 ? rawFactors : localDiag.factors,
+      factors: normalizedFactors,
       pedagogical_plan: {
-        priority: rawPlan.priority || rawPlan.prioridad || localDiag.pedagogical_plan.priority,
+        priority: rawPlan.title
+          ? `Prioridad ${rawPlan.priority || 'Media'} — ${rawPlan.title}`
+          : rawPlan.priority || rawPlan.prioridad || localDiag.pedagogical_plan.priority,
         summary:
           rawPlan.summary ||
           rawPlan.resumen ||
@@ -469,6 +499,7 @@ export function buildLocalDiagnostic(payload, modelKey = 'xgboost', forcedClass 
 export async function predictSingleStudent(payload, modelKey = 'xgboost') {
   const requestBody = {
     ...payload,
+    model_key: modelKey,
     model_name: modelKey,
     model: modelKey,
   };
